@@ -1,2 +1,3 @@
-# snake-game-cpp
-A C++ implementation of the snake game.
+# snake-game-cpp (SDL3)
+
+A C++ implementation of the snake game using SDL3.
