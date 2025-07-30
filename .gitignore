@@ -39,3 +39,15 @@
 
 # debug information files
 *.dwo
+
+# CMake files
+CMakeCache.txt
+CMakeFiles/
+CTestTestfile.cmake
+cmake_install.cmake
+Makefile
+cmake_uninstall.cmake
+
+# OS generated files
+.DS_Store
+Thumbs.db
