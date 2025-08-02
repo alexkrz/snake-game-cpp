@@ -2,7 +2,7 @@
 
 
 Snake::Snake() {
-	snakeBody.push_back(Position(GRID_WIDTH / 2, GRID_HEIGHT / 2));
+	snakeBody.push_back(Position(GameConfig::GRID_WIDTH / 2, GameConfig::GRID_HEIGHT / 2));
 	dir = NONE;
 	growing = false;
 }
@@ -47,12 +47,14 @@ void Snake::update() {
 
 
 bool Snake::checkCollision() {
-	Position head = snakeBody[0];
+	const Position& head = snakeBody[0];
 
-	if (head.x < 0 || head.x >= GRID_WIDTH || head.y < 0 || head.y >= GRID_HEIGHT) { return true; }
+	if (!head.isValid()) return true;
+
+	// if (head.x < 0 || head.x >= GameConfig::GRID_WIDTH || head.y < 0 || head.y >= GameConfig::GRID_HEIGHT) { return true; }
 
 	for (size_t i = 1; i < snakeBody.size(); i++) {
-		if (head == snakeBody[i]) { return true; }
+		if (head == snakeBody[i]) return true;
 	}
 
 	return false;
@@ -70,7 +72,7 @@ void Snake::grow() { growing = true; }
 const std::vector<Position>& Snake::getBody() const { return snakeBody; }
 
 
-Food::Food() : rng(std::random_device{}()), xDist(0, GRID_WIDTH - 1), yDist(0, GRID_HEIGHT - 1) { spawn(); }
+Food::Food() : rng(std::random_device{}()), xDist(0, GameConfig::GRID_WIDTH - 1), yDist(0, GameConfig::GRID_HEIGHT - 1) { spawn(); }
 
 
 void Food::spawn() {
@@ -98,7 +100,7 @@ bool Food::isOnSnake(const Snake& snake) {
 Position Food::getPosition() const { return pos; }
 
 
-Game::Game() : window(nullptr), renderer(nullptr), score(0), gameOver(false), running(true), lastUpdate(0) {
+Game::Game() : window(nullptr), renderer(nullptr), score(0), gameOver(false), paused(false), running(true), lastUpdate(0) {
 	if (!init()) {
 		running = false;
 	}
@@ -110,22 +112,27 @@ Game::~Game() { cleanup(); }
 
 bool Game::init() {
 	if (!SDL_Init(SDL_INIT_VIDEO)) {
-		SDL_Log("Couldn't initialise SDL %s\n", SDL_GetError());
+		SDL_Log("SDL initialisation failed: %s", SDL_GetError());
 		return false;
 	}
 
-	window = SDL_CreateWindow("Snake Game", WINDOW_WIDTH, WINDOW_HEIGHT, 0);
+	window = SDL_CreateWindow("Snake Game", GameConfig::WINDOW_WIDTH, GameConfig::WINDOW_HEIGHT, SDL_WINDOW_RESIZABLE);
 	if (!window) {
-		SDL_Log("Couldn't create a window for SDL %s\n", SDL_GetError());
-		SDL_Quit();
+		SDL_Log("Window creation failed: %s", SDL_GetError());
+		cleanup();
 		return false;
 	}
 
 	renderer = SDL_CreateRenderer(window, nullptr);
 	if (!renderer) {
-		SDL_Log("Couldn't create a renderer for SDL %s\n", SDL_GetError());
-		SDL_DestroyWindow(window);
-		SDL_Quit();
+		SDL_Log("Renderer creation failed: %s", SDL_GetError());
+		cleanup();
+		return false;
+	}
+
+	if (!SDL_SetRenderLogicalPresentation(renderer, GameConfig::LOGICAL_WIDTH, GameConfig::LOGICAL_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+		SDL_Log("Failed to set logical size: %s", SDL_GetError());
+		cleanup();
 		return false;
 	}
 
@@ -161,6 +168,9 @@ void Game::handleInput() {
 					case SDL_SCANCODE_ESCAPE:
 						running = false;
 						break;
+					case SDL_SCANCODE_SPACE:
+						paused = !paused;
+						break;
 					case SDL_SCANCODE_W:
 					case SDL_SCANCODE_UP:
 						nextDirection = UP;
@@ -186,11 +196,11 @@ void Game::handleInput() {
 
 
 void Game::update() {
-	if (gameOver) return;
+	if (gameOver || paused) return;
 
 	Uint64 currentTime = SDL_GetTicks();
 
-	if (currentTime - lastUpdate > FRAME_DURATION) {
+	if (currentTime - lastUpdate > GameConfig::FRAME_DURATION) {
 		if (nextDirection != NONE) {
 			snake.setDirection(nextDirection);
 			nextDirection = NONE;
@@ -221,10 +231,10 @@ void Game::render() {
 	const auto& snakeBody = snake.getBody();
 	for (size_t i = 0; i < snakeBody.size(); i++) {
 		SDL_FRect rect = {
-			static_cast<float>(snakeBody[i].x * GRID_SIZE + 1),
-			static_cast<float>(snakeBody[i].y * GRID_SIZE + 1),
-			static_cast<float>(GRID_SIZE - 2),
-			static_cast<float>(GRID_SIZE - 2)
+			static_cast<float>(snakeBody[i].x * GameConfig::GRID_SIZE + 1),
+			static_cast<float>(snakeBody[i].y * GameConfig::GRID_SIZE + 1),
+			static_cast<float>(GameConfig::GRID_SIZE - 2),
+			static_cast<float>(GameConfig::GRID_SIZE - 2)
 		};
 
 		SDL_SetRenderDrawColor(renderer, 0, (i == 0) ? 255 : 155, 0, 255);
@@ -233,10 +243,10 @@ void Game::render() {
 	}
 
 	SDL_FRect foodRect = {
-		static_cast<float>(food.getPosition().x * GRID_SIZE + 1),
-		static_cast<float>(food.getPosition().y * GRID_SIZE + 1),
-		static_cast<float>(GRID_SIZE - 2),
-		static_cast<float>(GRID_SIZE - 2)
+		static_cast<float>(food.getPosition().x * GameConfig::GRID_SIZE + 1),
+		static_cast<float>(food.getPosition().y * GameConfig::GRID_SIZE + 1),
+		static_cast<float>(GameConfig::GRID_SIZE - 2),
+		static_cast<float>(GameConfig::GRID_SIZE - 2)
 	};
 
 	SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);

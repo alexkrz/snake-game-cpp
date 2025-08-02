@@ -1,15 +1,18 @@
 #include <SDL3/SDL.h>
-#include <print>
 #include <vector>
 #include <random>
 
 
-constexpr int WINDOW_WIDTH = 800;
-constexpr int WINDOW_HEIGHT = 600;
-constexpr int GRID_SIZE = 20;
-constexpr int GRID_WIDTH = WINDOW_WIDTH / GRID_SIZE;
-constexpr int GRID_HEIGHT = WINDOW_HEIGHT / GRID_SIZE;
-constexpr Uint64 FRAME_DURATION  = 150;
+namespace GameConfig {
+	constexpr int WINDOW_WIDTH = 800;
+	constexpr int WINDOW_HEIGHT = 600;
+	constexpr int LOGICAL_WIDTH = 800;
+	constexpr int LOGICAL_HEIGHT = 600;
+	constexpr int GRID_SIZE = 20;
+	constexpr int GRID_WIDTH = LOGICAL_WIDTH / GRID_SIZE;
+	constexpr int GRID_HEIGHT = LOGICAL_HEIGHT / GRID_SIZE;
+	constexpr Uint64 FRAME_DURATION  = 150;
+}
 
 
 enum Direction { UP, DOWN, LEFT, RIGHT, NONE };
@@ -17,9 +20,19 @@ enum Direction { UP, DOWN, LEFT, RIGHT, NONE };
 
 struct Position {
 	int x, y;
+
 	Position(int x = 0, int y = 0): x(x), y(y) {}
+
 	bool operator==(const Position& other) const {
 		return x == other.x && y == other.y;
+	}
+	
+	Position operator+(const Position& other) const {
+		return Position(x + other.x, y + other.y);
+	}
+
+	bool isValid() const {
+		return x >= 0 && x < GameConfig::GRID_WIDTH && y >= 0 && y < GameConfig::GRID_HEIGHT;
 	}
 };
 
@@ -66,6 +79,7 @@ class Game {
 		Food food;
 		int score;
 		bool gameOver;
+		bool paused;
 		bool running;
 		Uint64 lastUpdate;
 	
