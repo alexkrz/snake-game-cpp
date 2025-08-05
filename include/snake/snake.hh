@@ -4,14 +4,44 @@
 
 
 namespace GameConfig {
+    constexpr Uint64 FRAME_DURATION  = 150;
+}
+
+
+namespace Screen {
     constexpr int WINDOW_WIDTH = 800;
     constexpr int WINDOW_HEIGHT = 600;
-    constexpr int LOGICAL_WIDTH = 800;
-    constexpr int LOGICAL_HEIGHT = 600;
+    constexpr int LOGICAL_WIDTH = WINDOW_WIDTH;
+    constexpr int LOGICAL_HEIGHT = WINDOW_HEIGHT;
     constexpr int GRID_SIZE = 20;
-    constexpr int GRID_WIDTH = LOGICAL_WIDTH / GRID_SIZE;
-    constexpr int GRID_HEIGHT = LOGICAL_HEIGHT / GRID_SIZE;
-    constexpr Uint64 FRAME_DURATION  = 150;
+    constexpr int GRID_WIDTH = LOGICAL_WIDTH / GRID_SIZE - 2;
+    constexpr int GRID_HEIGHT = LOGICAL_HEIGHT / GRID_SIZE - 2;
+    constexpr int BORDER_THICKNESS = GRID_SIZE / 4;
+    constexpr int BORDER_OFFSET =  GRID_SIZE - BORDER_THICKNESS;
+    constexpr SDL_FRect TOP_BORDER = {
+        static_cast<float>(BORDER_OFFSET),
+        static_cast<float>(BORDER_OFFSET),
+        static_cast<float>(LOGICAL_WIDTH - 2 * BORDER_OFFSET),
+        static_cast<float>(BORDER_THICKNESS)
+    };
+    constexpr SDL_FRect LEFT_BORDER = {
+        static_cast<float>(LOGICAL_WIDTH - GRID_SIZE),
+        static_cast<float>(BORDER_OFFSET),
+        static_cast<float>(BORDER_THICKNESS),
+        static_cast<float>(LOGICAL_HEIGHT - 2 * BORDER_OFFSET)
+    };
+    constexpr SDL_FRect BOTTOM_BORDER = {
+        static_cast<float>(BORDER_OFFSET),
+        static_cast<float>(LOGICAL_HEIGHT - GRID_SIZE),
+        static_cast<float>(LOGICAL_WIDTH - 2 * BORDER_OFFSET),
+        static_cast<float>(BORDER_THICKNESS)
+    };
+    constexpr SDL_FRect RIGHT_BORDER = {
+        static_cast<float>(BORDER_OFFSET),
+        static_cast<float>(BORDER_OFFSET),
+        static_cast<float>(BORDER_THICKNESS),
+        static_cast<float>(LOGICAL_HEIGHT - 2 * BORDER_OFFSET)
+    };
 }
 
 
@@ -32,7 +62,7 @@ struct Position {
     }
 
     bool isValid() const {
-        return x >= 0 && x < GameConfig::GRID_WIDTH && y >= 0 && y < GameConfig::GRID_HEIGHT;
+        return x >= 1 && x <= Screen::GRID_WIDTH && y >= 1  && y <= Screen::GRID_HEIGHT;
     }
 };
 
@@ -45,7 +75,7 @@ class Snake {
     
     public:
         Snake();
-        void setDirection(Direction newDir);
+        void setDirection(const Direction newDir);
         void update();
         bool checkCollision();
         bool checkFood(const Position& food);

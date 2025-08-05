@@ -2,13 +2,13 @@
 
 
 Snake::Snake() {
-    snakeBody.push_back(Position(GameConfig::GRID_WIDTH / 2, GameConfig::GRID_HEIGHT / 2));
+    snakeBody.push_back(Position(Screen::GRID_WIDTH / 2, Screen::GRID_HEIGHT / 2));
     dir = NONE;
     growing = false;
 }
 
 
-void Snake::setDirection(Direction newDir) {
+void Snake::setDirection(const Direction newDir) {
     if ((dir == UP && newDir == DOWN) || (dir == RIGHT && newDir == LEFT) || (dir == DOWN && newDir == UP) || (dir == LEFT && newDir == RIGHT)) return;
 
     dir = newDir;
@@ -68,7 +68,7 @@ void Snake::grow() { growing = true; }
 const std::vector<Position>& Snake::getBody() const { return snakeBody; }
 
 
-Food::Food() : rng(std::random_device{}()), xDist(0, GameConfig::GRID_WIDTH - 1), yDist(0, GameConfig::GRID_HEIGHT - 1) { spawn(); }
+Food::Food() : rng(std::random_device{}()), xDist(1, Screen::GRID_WIDTH - 2), yDist(1, Screen::GRID_HEIGHT - 2) { spawn(); }
 
 
 void Food::spawn() {
@@ -108,7 +108,7 @@ bool Game::init() {
         return false;
     }
 
-    window = SDL_CreateWindow("Snake Game", GameConfig::WINDOW_WIDTH, GameConfig::WINDOW_HEIGHT, SDL_WINDOW_RESIZABLE);
+    window = SDL_CreateWindow("Snake Game", Screen::WINDOW_WIDTH, Screen::WINDOW_HEIGHT, SDL_WINDOW_RESIZABLE);
     if (!window) {
         SDL_Log("Window creation failed: %s", SDL_GetError());
         cleanup();
@@ -122,7 +122,7 @@ bool Game::init() {
         return false;
     }
 
-    if (!SDL_SetRenderLogicalPresentation(renderer, GameConfig::LOGICAL_WIDTH, GameConfig::LOGICAL_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+    if (!SDL_SetRenderLogicalPresentation(renderer, Screen::LOGICAL_WIDTH, Screen::LOGICAL_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
         SDL_Log("Failed to set logical size: %s", SDL_GetError());
         cleanup();
         return false;
@@ -216,13 +216,20 @@ void Game::render() {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
 
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255); 
+    
+    SDL_RenderFillRect(renderer, &Screen::TOP_BORDER);
+    SDL_RenderFillRect(renderer, &Screen::LEFT_BORDER);
+    SDL_RenderFillRect(renderer, &Screen::BOTTOM_BORDER);
+    SDL_RenderFillRect(renderer, &Screen::RIGHT_BORDER);
+
     const auto& snakeBody = snake.getBody();
     for (size_t i = 0; i < snakeBody.size(); i++) {
         SDL_FRect rect = {
-            static_cast<float>(snakeBody[i].x * GameConfig::GRID_SIZE + 1),
-            static_cast<float>(snakeBody[i].y * GameConfig::GRID_SIZE + 1),
-            static_cast<float>(GameConfig::GRID_SIZE - 2),
-            static_cast<float>(GameConfig::GRID_SIZE - 2)
+            static_cast<float>(snakeBody[i].x * Screen::GRID_SIZE + 1),
+            static_cast<float>(snakeBody[i].y * Screen::GRID_SIZE + 1),
+            static_cast<float>(Screen::GRID_SIZE - 2),
+            static_cast<float>(Screen::GRID_SIZE - 2)
         };
 
         SDL_SetRenderDrawColor(renderer, 0, (i == 0) ? 255 : 155, 0, 255);
@@ -231,10 +238,10 @@ void Game::render() {
     }
 
     SDL_FRect foodRect = {
-        static_cast<float>(food.getPosition().x * GameConfig::GRID_SIZE + 1),
-        static_cast<float>(food.getPosition().y * GameConfig::GRID_SIZE + 1),
-        static_cast<float>(GameConfig::GRID_SIZE - 2),
-        static_cast<float>(GameConfig::GRID_SIZE - 2)
+        static_cast<float>(food.getPosition().x * Screen::GRID_SIZE + 1),
+        static_cast<float>(food.getPosition().y * Screen::GRID_SIZE + 1),
+        static_cast<float>(Screen::GRID_SIZE - 2),
+        static_cast<float>(Screen::GRID_SIZE - 2)
     };
 
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
