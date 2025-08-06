@@ -213,10 +213,12 @@ void Game::update() {
 
 
 void Game::render() {
-    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    setRenderDrawColour(renderer, Colours::BACKGROUND);
+//    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
 
-    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255); 
+//    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    setRenderDrawColour(renderer, Colours::BORDER);
     
     SDL_RenderFillRect(renderer, &Screen::TOP_BORDER);
     SDL_RenderFillRect(renderer, &Screen::LEFT_BORDER);
@@ -232,9 +234,12 @@ void Game::render() {
             static_cast<float>(Screen::GRID_SIZE - 2)
         };
 
-        SDL_SetRenderDrawColor(renderer, 0, (i == 0) ? 255 : 155, 0, 255);
-        SDL_RenderFillRect(renderer, &rect);
+        setRenderDrawColour(renderer, (i == 0) ? Colours::SNAKE_HEAD : Colours::SNAKE_BODY);
 
+        if (gameOver) {
+            setRenderDrawColour(renderer, Colours::SNAKE_GAMEOVER);
+        }
+        SDL_RenderFillRect(renderer, &rect);
     }
 
     SDL_FRect foodRect = {
@@ -244,7 +249,7 @@ void Game::render() {
         static_cast<float>(Screen::GRID_SIZE - 2)
     };
 
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+    setRenderDrawColour(renderer, Colours::FOOD);
     SDL_RenderFillRect(renderer, &foodRect);
 
     SDL_RenderPresent(renderer);

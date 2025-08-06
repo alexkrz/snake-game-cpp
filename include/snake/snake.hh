@@ -1,3 +1,5 @@
+#pragma once
+
 #include <SDL3/SDL.h>
 #include <vector>
 #include <random>
@@ -5,6 +7,21 @@
 
 namespace GameConfig {
     constexpr Uint64 FRAME_DURATION  = 150;
+}
+
+
+namespace Colours {
+    constexpr SDL_Color BACKGROUND = {0, 0, 0, SDL_ALPHA_OPAQUE};
+    constexpr SDL_Color BORDER = {255, 255, 255, SDL_ALPHA_OPAQUE};
+    constexpr SDL_Color FOOD = {255, 0, 0, SDL_ALPHA_OPAQUE};
+    constexpr SDL_Color SNAKE_HEAD = {0, 255, 0, SDL_ALPHA_OPAQUE};
+    constexpr SDL_Color SNAKE_BODY = {0, 155, 0, SDL_ALPHA_OPAQUE};
+    constexpr SDL_Color SNAKE_GAMEOVER = {155, 155, 155, SDL_ALPHA_OPAQUE};
+}
+
+
+inline void setRenderDrawColour(SDL_Renderer* renderer, const SDL_Color& colour) {
+    SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
 }
 
 
@@ -16,7 +33,7 @@ namespace Screen {
     constexpr int GRID_SIZE = 20;
     constexpr int GRID_WIDTH = LOGICAL_WIDTH / GRID_SIZE - 2;
     constexpr int GRID_HEIGHT = LOGICAL_HEIGHT / GRID_SIZE - 2;
-    constexpr int BORDER_THICKNESS = GRID_SIZE / 4;
+    constexpr int BORDER_THICKNESS = GRID_SIZE / 8;
     constexpr int BORDER_OFFSET =  GRID_SIZE - BORDER_THICKNESS;
     constexpr SDL_FRect TOP_BORDER = {
         static_cast<float>(BORDER_OFFSET),
@@ -24,7 +41,7 @@ namespace Screen {
         static_cast<float>(LOGICAL_WIDTH - 2 * BORDER_OFFSET),
         static_cast<float>(BORDER_THICKNESS)
     };
-    constexpr SDL_FRect LEFT_BORDER = {
+    constexpr SDL_FRect RIGHT_BORDER = {
         static_cast<float>(LOGICAL_WIDTH - GRID_SIZE),
         static_cast<float>(BORDER_OFFSET),
         static_cast<float>(BORDER_THICKNESS),
@@ -36,7 +53,7 @@ namespace Screen {
         static_cast<float>(LOGICAL_WIDTH - 2 * BORDER_OFFSET),
         static_cast<float>(BORDER_THICKNESS)
     };
-    constexpr SDL_FRect RIGHT_BORDER = {
+    constexpr SDL_FRect LEFT_BORDER = {
         static_cast<float>(BORDER_OFFSET),
         static_cast<float>(BORDER_OFFSET),
         static_cast<float>(BORDER_THICKNESS),
