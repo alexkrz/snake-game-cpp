@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 #include <vector>
+#include <map>
 #include <random>
 
 
@@ -81,6 +82,15 @@ struct Position {
     bool isValid() const {
         return x >= 1 && x <= Screen::GRID_WIDTH && y >= 1  && y <= Screen::GRID_HEIGHT;
     }
+};
+
+
+inline const std::map<Direction, Position> directionVectors = {
+    {UP, {0, -1}},
+    {DOWN, {0, 1}},
+    {LEFT, {-1, 0}},
+    {RIGHT, {1, 0}},
+    {NONE, {0, 0}}
 };
 
 

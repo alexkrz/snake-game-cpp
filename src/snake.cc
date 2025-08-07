@@ -16,24 +16,7 @@ void Snake::setDirection(const Direction newDir) {
 
 
 void Snake::update() {
-    Position head = snakeBody[0];
-
-    switch (dir) {
-        case UP:
-            head.y--;
-            break;
-        case RIGHT:
-            head.x++;
-            break;
-        case DOWN:
-            head.y++;
-            break;
-        case LEFT:
-            head.x--;
-            break;
-        case NONE:
-            return;
-    }
+    Position head = snakeBody[0] + directionVectors.at(dir);
 
     snakeBody.insert(snakeBody.begin(), head);
 
@@ -94,7 +77,7 @@ bool Food::isOnSnake(const Snake& snake) {
 Position Food::getPosition() const { return pos; }
 
 
-Game::Game() : window(nullptr), renderer(nullptr), score(0), gameOver(false), paused(false), running(true), lastUpdate(0) {
+Game::Game() : window(nullptr), renderer(nullptr), nextDirection(NONE), score(0), gameOver(false), paused(false), running(true), lastUpdate(0) {
     if (!init()) { running = false; }
 }
 
@@ -214,10 +197,8 @@ void Game::update() {
 
 void Game::render() {
     setRenderDrawColour(renderer, Colours::BACKGROUND);
-//    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
 
-//    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     setRenderDrawColour(renderer, Colours::BORDER);
     
     SDL_RenderFillRect(renderer, &Screen::TOP_BORDER);
