@@ -7,7 +7,8 @@
 
 
 namespace GameConfig {
-    constexpr Uint64 FRAME_DURATION  = 150;
+    constexpr Uint32 FRAME_RATE = 8;
+    constexpr float FIXED_DT = 1.0f / static_cast<float>(FRAME_RATE);
 }
 
 
@@ -139,6 +140,7 @@ class Game {
         bool paused;
         bool running;
         Uint64 lastUpdate;
+        float accumulator;
 
     public:
         Game(); 

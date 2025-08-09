@@ -2,7 +2,7 @@
 
 
 Snake::Snake() {
-    snakeBody.push_back(Position(Screen::GRID_WIDTH / 2, Screen::GRID_HEIGHT / 2));
+    snakeBody.push_back(Position((Screen::GRID_WIDTH + 1) / 2, (Screen::GRID_HEIGHT + 1) / 2));
     dir = NONE;
     growing = false;
 }
@@ -51,12 +51,14 @@ void Snake::grow() { growing = true; }
 const std::vector<Position>& Snake::getBody() const { return snakeBody; }
 
 
-Food::Food() : rng(std::random_device{}()), xDist(1, Screen::GRID_WIDTH - 2), yDist(1, Screen::GRID_HEIGHT - 2) { spawn(); }
+Food::Food() : rng(std::random_device{}()), xDist(1, Screen::GRID_WIDTH), yDist(1, Screen::GRID_HEIGHT) { spawn(); }
 
 
 void Food::spawn() {
-    pos.x = xDist(rng);
-    pos.y = yDist(rng);
+    do {
+        pos.x = xDist(rng);
+        pos.y = yDist(rng);
+    } while (!pos.isValid());
 }
 
 
@@ -77,7 +79,7 @@ bool Food::isOnSnake(const Snake& snake) {
 Position Food::getPosition() const { return pos; }
 
 
-Game::Game() : window(nullptr), renderer(nullptr), nextDirection(NONE), score(0), gameOver(false), paused(false), running(true), lastUpdate(0) {
+Game::Game() : window(nullptr), renderer(nullptr), nextDirection(NONE), score(0), gameOver(false), paused(false), running(true), lastUpdate(0), accumulator(0.0f) {
     if (!init()) { running = false; }
 }
 
@@ -141,6 +143,8 @@ void Game::handleInput() {
                         break;
                     case SDL_SCANCODE_SPACE:
                         paused = !paused;
+                        lastUpdate = SDL_GetTicks();
+                        nextDirection = NONE;
                         break;
                     case SDL_SCANCODE_W:
                     case SDL_SCANCODE_UP:
@@ -170,8 +174,10 @@ void Game::update() {
     if (gameOver || paused) return;
 
     Uint64 currentTime = SDL_GetTicks();
+    accumulator += (currentTime - lastUpdate) / 1000.0f;
+    lastUpdate = currentTime;
 
-    if (currentTime - lastUpdate > GameConfig::FRAME_DURATION) {
+    while (accumulator >= GameConfig::FIXED_DT) {
         if (nextDirection != NONE) {
             snake.setDirection(nextDirection);
             nextDirection = NONE;
@@ -189,8 +195,8 @@ void Game::update() {
             food.respawn(snake);
             score += 1;
         }
-		
-        lastUpdate = currentTime;
+
+        accumulator -= GameConfig::FIXED_DT;
     }
 }
 
@@ -199,13 +205,15 @@ void Game::render() {
     setRenderDrawColour(renderer, Colours::BACKGROUND);
     SDL_RenderClear(renderer);
 
+    // Draw borders
     setRenderDrawColour(renderer, Colours::BORDER);
-    
+
     SDL_RenderFillRect(renderer, &Screen::TOP_BORDER);
     SDL_RenderFillRect(renderer, &Screen::LEFT_BORDER);
     SDL_RenderFillRect(renderer, &Screen::BOTTOM_BORDER);
     SDL_RenderFillRect(renderer, &Screen::RIGHT_BORDER);
 
+    // Draw snake
     const auto& snakeBody = snake.getBody();
     for (size_t i = 0; i < snakeBody.size(); i++) {
         SDL_FRect rect = {
@@ -215,24 +223,24 @@ void Game::render() {
             static_cast<float>(Screen::GRID_SIZE - 2)
         };
 
-        setRenderDrawColour(renderer, (i == 0) ? Colours::SNAKE_HEAD : Colours::SNAKE_BODY);
+        SDL_Color colour = gameOver ? Colours::SNAKE_GAMEOVER : (i == 0 ? Colours::SNAKE_HEAD : Colours::SNAKE_BODY);
+        setRenderDrawColour(renderer, colour);
 
-        if (gameOver) {
-            setRenderDrawColour(renderer, Colours::SNAKE_GAMEOVER);
-        }
         SDL_RenderFillRect(renderer, &rect);
     }
 
+    // Draw food
     SDL_FRect foodRect = {
-        static_cast<float>(food.getPosition().x * Screen::GRID_SIZE + 1),
-        static_cast<float>(food.getPosition().y * Screen::GRID_SIZE + 1),
-        static_cast<float>(Screen::GRID_SIZE - 2),
-        static_cast<float>(Screen::GRID_SIZE - 2)
+        static_cast<float>(food.getPosition().x * Screen::GRID_SIZE + 2),
+        static_cast<float>(food.getPosition().y * Screen::GRID_SIZE + 2),
+        static_cast<float>(Screen::GRID_SIZE - 4),
+        static_cast<float>(Screen::GRID_SIZE - 4)
     };
 
     setRenderDrawColour(renderer, Colours::FOOD);
     SDL_RenderFillRect(renderer, &foodRect);
 
+    // Present final frame
     SDL_RenderPresent(renderer);
 }
 
@@ -240,9 +248,11 @@ void Game::render() {
 void Game::restart() {
     snake = Snake();
     food = Food();
+    nextDirection = NONE;
     score = 0;
     gameOver = false;
     lastUpdate = SDL_GetTicks();
+    accumulator = 0.0f;
 }
 
 
