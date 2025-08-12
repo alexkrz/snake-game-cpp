@@ -1,10 +1,8 @@
 #include <snake/snake.hh>
 
 
-Snake::Snake() {
+Snake::Snake() : dir(NONE), growing(false) {
     snakeBody.push_back(Position((Screen::GRID_WIDTH + 1) / 2, (Screen::GRID_HEIGHT + 1) / 2));
-    dir = NONE;
-    growing = false;
 }
 
 
@@ -79,9 +77,7 @@ bool Food::isOnSnake(const Snake& snake) {
 Position Food::getPosition() const { return pos; }
 
 
-Game::Game() : window(nullptr), renderer(nullptr), nextDirection(NONE), score(0), gameOver(false), paused(false), running(true), lastUpdate(0), accumulator(0.0f) {
-    if (!init()) { running = false; }
-}
+Game::Game() : window(nullptr), renderer(nullptr), nextDirection(NONE), score(0), gameOver(false), paused(false), running(true), lastUpdate(0), accumulator(0.0f) { if (!init()) { running = false; } }
 
 
 Game::~Game() { cleanup(); }
