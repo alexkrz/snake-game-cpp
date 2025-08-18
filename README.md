@@ -1,10 +1,14 @@
+[![C++](https://img.shields.io/badge/C%2B%2B-23-blue.svg)](https://en.cppreference.com/w/cpp/23)
+[![SDL3](https://img.shields.io/badge/SDL3-3.0-blue.svg)](https://www.libsdl.org/)
+[![License](https://img.shields.io/github/license/giansimone/snake-game-cpp)](https://github.com/giansimone/snake-game-cpp/blob/main/LICENSE)
+
 # A Snake Game in C++ (SDL3)
 
-A C++ implementation of the snake game based on SDL3.
+![Example Screenshot](assets/snake-game-screenshot.png)
 
 ## Overview
 
-This project is a simple implementation of the classic snake game using the SDL3 library. The game features basic controls, a growing snake, and food that appears randomly on the screen.
+This is a simple snake game implemented in C++ using the SDL3 library. The game allows players to control a snake that grows longer as it eats food, with the objective of avoiding collisions with itself and the walls. The game features basic graphics, providing a nostalgic experience reminiscent of classic arcade games.
 
 ## Features
 
@@ -59,6 +63,13 @@ This project is a simple implementation of the classic snake game using the SDL3
 - Arrow keys to move the snake (Up, Down, Left, Right) or WASD keys.
 - Press `Esc` to exit the game.
 - Press `R` to restart the game after a game over or to reset the game.
+- Press `P` to pause and resume the game.
+
+## Gameplay
+
+- The snake starts with a length of 1 and grows by 1 unit each time it eats food.
+- The game ends when the snake collides with itself or the walls.
+
 
 ## Contributing
 Contributions are welcome! If you have suggestions for improvements or new features, feel free to open an issue or submit a pull request.
