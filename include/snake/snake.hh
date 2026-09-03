@@ -1,9 +1,9 @@
 #pragma once
 
 #include <SDL3/SDL.h>
-#include <vector>
 #include <map>
 #include <random>
+#include <vector>
 
 namespace GameConfig
 {
