@@ -1,5 +1,5 @@
 # Infos on clang-format styles can be found here:
-# https://dev.to/dhanu0510/how-to-configure-c-code-formatting-in-visual-studio-code-4d5m
+# https://builtin.com/articles/vscode-c-formatter-settings
 
 # Visual Studio style
 BasedOnStyle: LLVM
