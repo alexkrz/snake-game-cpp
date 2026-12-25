@@ -3,6 +3,7 @@ project(Snake VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(SOURCES src/main.cc src/snake.cc)
 
@@ -50,10 +51,10 @@ message(STATUS "  C++ Standard: ${CMAKE_CXX_STANDARD}")
 message(STATUS "  Compiler: ${CMAKE_CXX_COMPILER_ID}")
 message(STATUS "  Platform: ${CMAKE_SYSTEM_NAME}")
 
-add_custom_target(run 
-    COMMAND snake 
-    DEPENDS snake 
-    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin 
+add_custom_target(run
+    COMMAND snake
+    DEPENDS snake
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
     COMMENT "Running Snake Game"
 )
 

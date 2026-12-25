@@ -51,6 +51,7 @@ cmake_install.cmake
 Makefile
 cmake_uninstall.cmake
 compile_commands.json
+.cache/
 
 # OS generated files
 .DS_Store
